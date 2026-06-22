@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+<title>Трейдер-апп</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com" onerror="window.__noTW=1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  html,body{margin:0;height:100%;background:#16181E;-webkit-tap-highlight-color:transparent;font-family:'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif;}
+  #root{height:100%;}
+  .app{height:100dvh!important;border-radius:0!important;max-width:520px;margin:0 auto;}
+  .err{color:#E9E5DA;white-space:pre-wrap;padding:24px;font:14px/1.6 ui-monospace,monospace;}
+  .ld{color:#A29F92;padding:24px;font:14px/1.6 ui-sans-serif,system-ui,sans-serif;}
+</style>
+</head>
+<body>
+<div id="root"><div class="ld">Загрузка…</div></div>
+<script>
+function __start(){
+"use strict";
+const { useState, useEffect, useCallback, useRef } = React;
+const Ic = ({ size = 18, className, style, children }) => (React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", className: className, style: style }, children));
+const Home = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" }),
+    React.createElement("polyline", { points: "9 22 9 12 15 12 15 22" })));
+const Calculator = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("rect", { width: "16", height: "20", x: "4", y: "2", rx: "2" }),
+    React.createElement("line", { x1: "8", x2: "16", y1: "6", y2: "6" }),
+    React.createElement("line", { x1: "16", x2: "16", y1: "14", y2: "18" }),
+    React.createElement("path", { d: "M16 10h.01" }),
+    React.createElement("path", { d: "M12 10h.01" }),
+    React.createElement("path", { d: "M8 10h.01" }),
+    React.createElement("path", { d: "M12 14h.01" }),
+    React.createElement("path", { d: "M8 14h.01" }),
+    React.createElement("path", { d: "M12 18h.01" }),
+    React.createElement("path", { d: "M8 18h.01" })));
+const Filter = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("polygon", { points: "22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" })));
+const BookText = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" }),
+    React.createElement("path", { d: "M8 7h6" }),
+    React.createElement("path", { d: "M8 11h8" })));
+const Crown = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.019a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" }),
+    React.createElement("path", { d: "M5 21h14" })));
+const Search = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("circle", { cx: "11", cy: "11", r: "8" }),
+    React.createElement("path", { d: "m21 21-4.3-4.3" })));
+const TrendingUp = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("polyline", { points: "22 7 13.5 15.5 8.5 10.5 2 17" }),
+    React.createElement("polyline", { points: "16 7 22 7 22 13" })));
+const TrendingDown = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("polyline", { points: "22 17 13.5 8.5 8.5 13.5 2 7" }),
+    React.createElement("polyline", { points: "16 17 22 17 22 11" })));
+const RefreshCw = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" }),
+    React.createElement("path", { d: "M21 3v5h-5" }),
+    React.createElement("path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" }),
+    React.createElement("path", { d: "M8 16H3v5" })));
+const Wifi = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M12 20h.01" }),
+    React.createElement("path", { d: "M2 8.82a15 15 0 0 1 20 0" }),
+    React.createElement("path", { d: "M5 12.859a10 10 0 0 1 14 0" }),
+    React.createElement("path", { d: "M8.5 16.429a5 5 0 0 1 7 0" })));
+const WifiOff = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M12 20h.01" }),
+    React.createElement("path", { d: "M8.5 16.429a5 5 0 0 1 7 0" }),
+    React.createElement("path", { d: "M5 12.859a10 10 0 0 1 5.17-2.69" }),
+    React.createElement("path", { d: "M19 12.859a10 10 0 0 0-2.007-1.523" }),
+    React.createElement("path", { d: "M2 8.82a15 15 0 0 1 4.177-2.643" }),
+    React.createElement("path", { d: "M22 8.82a15 15 0 0 0-11.288-3.764" }),
+    React.createElement("path", { d: "m2 2 20 20" })));
+const AlertTriangle = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" }),
+    React.createElement("path", { d: "M12 9v4" }),
+    React.createElement("path", { d: "M12 17h.01" })));
+const Crosshair = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("circle", { cx: "12", cy: "12", r: "10" }),
+    React.createElement("line", { x1: "22", x2: "18", y1: "12", y2: "12" }),
+    React.createElement("line", { x1: "6", x2: "2", y1: "12", y2: "12" }),
+    React.createElement("line", { x1: "12", x2: "12", y1: "6", y2: "2" }),
+    React.createElement("line", { x1: "12", x2: "12", y1: "22", y2: "18" })));
+const Activity = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" })));
+const Scale = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" }),
+    React.createElement("path", { d: "m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" }),
+    React.createElement("path", { d: "M7 21h10" }),
+    React.createElement("path", { d: "M12 3v18" }),
+    React.createElement("path", { d: "M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" })));
+const Plus = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M5 12h14" }),
+    React.createElement("path", { d: "M12 5v14" })));
+const X = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M18 6 6 18" }),
+    React.createElement("path", { d: "m6 6 12 12" })));
+const ChevronRight = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "m9 18 6-6-6-6" })));
+const Sparkles = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .962 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.962 0z" }),
+    React.createElement("path", { d: "M20 3v4" }),
+    React.createElement("path", { d: "M22 5h-4" }),
+    React.createElement("path", { d: "M4 17v2" }),
+    React.createElement("path", { d: "M5 18H3" })));
+const Check = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M20 6 9 17l-5-5" })));
+const Radar = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M19.07 4.93A10 10 0 0 0 6.99 3.34" }),
+    React.createElement("path", { d: "M4 6h.01" }),
+    React.createElement("path", { d: "M2.29 9.62A10 10 0 1 0 21.31 8.35" }),
+    React.createElement("path", { d: "M16.24 7.76A6 6 0 1 0 8.23 16.67" }),
+    React.createElement("path", { d: "M12 18h.01" }),
+    React.createElement("path", { d: "M17.99 11.66A6 6 0 0 1 15.77 16.67" }),
+    React.createElement("circle", { cx: "12", cy: "12", r: "2" }),
+    React.createElement("path", { d: "m13.41 10.59 5.66-5.66" })));
+const Flame = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" })));
+const Newspaper = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" }),
+    React.createElement("path", { d: "M18 14h-8" }),
+    React.createElement("path", { d: "M15 18h-5" }),
+    React.createElement("path", { d: "M10 6h8v4h-8V6Z" })));
+const Gift = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("rect", { x: "3", y: "8", width: "18", height: "4", rx: "1" }),
+    React.createElement("path", { d: "M12 8v13" }),
+    React.createElement("path", { d: "M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" }),
+    React.createElement("path", { d: "M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" })));
+const Ticket = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" }),
+    React.createElement("path", { d: "M13 5v2" }),
+    React.createElement("path", { d: "M13 17v2" }),
+    React.createElement("path", { d: "M13 11v2" })));
+const CalendarCheck = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M8 2v4" }),
+    React.createElement("path", { d: "M16 2v4" }),
+    React.createElement("rect", { width: "18", height: "18", x: "3", y: "4", rx: "2" }),
+    React.createElement("path", { d: "M3 10h18" }),
+    React.createElement("path", { d: "m9 16 2 2 4-4" })));
+const ExternalLink = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M15 3h6v6" }),
+    React.createElement("path", { d: "M10 14 21 3" }),
+    React.createElement("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" })));
+const Users = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }),
+    React.createElement("circle", { cx: "9", cy: "7", r: "4" }),
+    React.createElement("path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" }),
+    React.createElement("path", { d: "M16 3.13a4 4 0 0 1 0 7.75" })));
+const Bell = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("path", { d: "M10.268 21a2 2 0 0 0 3.464 0" }),
+    React.createElement("path", { d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" })));
+const Lock = (p) => (React.createElement(Ic, { ...p },
+    React.createElement("rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2" }),
+    React.createElement("path", { d: "M7 11V7a5 5 0 0 1 10 0v4" })));
+const PROXY_BASE = "/api/bingx";
+const HOST = "https://open-api.bingx.com";
+const bingxUrl = (path, symbol) => PROXY_BASE ? `${PROXY_BASE}?path=${encodeURIComponent(path)}${symbol ? `&symbol=${symbol}` : ""}`
+    : `${HOST}${path}${symbol ? `?symbol=${symbol}` : ""}`;
+// палитра проекта
+const VIOLET = "#7C5CFF", TEAL = "#54C7AD", CORAL = "#F26B5E";
+const BRAND = VIOLET, GREEN = TEAL, RED = CORAL, TEXT = "#E9E5DA", MUTE = "#A29F92";
+const SYMS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT", "XRP-USDT", "DOGE-USDT", "ADA-USDT", "AVAX-USDT", "LINK-USDT", "TRX-USDT", "DOT-USDT", "LTC-USDT", "NEAR-USDT", "APT-USDT", "ARB-USDT", "OP-USDT", "INJ-USDT", "SUI-USDT", "SEI-USDT", "TIA-USDT", "PEPE-USDT", "WIF-USDT", "BONK-USDT", "FIL-USDT", "ATOM-USDT", "UNI-USDT", "AAVE-USDT", "ORDI-USDT", "JUP-USDT", "STRK-USDT"];
+const BASE_PRICE = { "BTC-USDT": 64250, "ETH-USDT": 3120, "SOL-USDT": 148, "BNB-USDT": 595, "XRP-USDT": 0.52, "DOGE-USDT": 0.123 };
+function rng(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+} return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13; return ((h >>> 0) % 1e5) / 1e5; }; }
+const MOCK_TICKERS = SYMS.map((symbol) => { var _a; const r = rng(symbol); const price = (_a = BASE_PRICE[symbol]) !== null && _a !== void 0 ? _a : +(0.02 + r() * 180).toFixed(4); const chg = +((r() * 2 - 1) * 13).toFixed(2); const vol = Math.round((0.4 + r() * 9) * 1e8); return { symbol, price, chg, vol, high: price * (1 + Math.abs(chg) / 200), low: price * (1 - Math.abs(chg) / 200) }; });
+function num(v) { const x = parseFloat(String(v).replace(",", ".")); return isNaN(x) ? 0 : x; }
+function fmt(n, dp = 2) { if (n == null || !isFinite(n) || isNaN(n))
+    return "—"; return new Intl.NumberFormat("ru-RU", { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(n); }
+function priceDp(p) { return p >= 100 ? 2 : p >= 1 ? 3 : 6; }
+function fmtVol(v) { return "$" + new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(v); }
+function shortDate(ts) { return new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit" }).format(ts); }
+const reduceMotion = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function useCountUp(target) {
+    const [val, setVal] = useState(target);
+    const ref = useRef(target);
+    useEffect(() => {
+        if (!isFinite(target) || reduceMotion()) {
+            setVal(target);
+            ref.current = target;
+            return;
+        }
+        const from = isFinite(ref.current) ? ref.current : target;
+        if (from === target) {
+            setVal(target);
+            return;
+        }
+        const start = performance.now();
+        const dur = 450;
+        let raf;
+        const tick = (t) => { const p = Math.min(1, (t - start) / dur); const e = 1 - Math.pow(1 - p, 3); setVal(from + (target - from) * e); if (p < 1)
+            raf = requestAnimationFrame(tick);
+        else {
+            setVal(target);
+            ref.current = target;
+        } };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, [target]);
+    ref.current = isFinite(val) ? val : target;
+    return val;
+}
+function Num({ value, dp = 2, prefix = "", suffix = "", className, style }) { const v = useCountUp(value); return React.createElement("span", { className: className, style: style },
+    prefix,
+    fmt(v, dp),
+    suffix); }
+const glass = { background: "linear-gradient(180deg, rgba(255,255,255,0.20), rgba(255,255,255,0.05) 32%, rgba(255,255,255,0.09))", backdropFilter: "blur(32px) saturate(175%)", WebkitBackdropFilter: "blur(32px) saturate(175%)", border: "1px solid rgba(255,255,255,0.20)", borderRadius: 24, boxShadow: "0 18px 50px rgba(0,0,0,0.52), 0 2px 6px rgba(0,0,0,0.3), inset 0 1.5px 0 rgba(255,255,255,0.6), inset 0 -18px 40px rgba(0,0,0,0.24)" };
+const fieldStyle = { background: "rgba(0,0,0,0.22)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 14, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), inset 0 2px 8px rgba(0,0,0,0.35)" };
+function Field({ label, suffix, value, onChange, placeholder, upper }) {
+    return (React.createElement("label", { className: "block" },
+        React.createElement("span", { className: "mb-1 block text-xs font-medium uppercase tracking-wider", style: { color: MUTE } }, label),
+        React.createElement("div", { className: "ll-field flex items-center", style: fieldStyle },
+            React.createElement("input", { value: value, placeholder: placeholder, onChange: (e) => onChange(e.target.value), inputMode: upper ? "text" : "decimal", className: "w-full bg-transparent px-3 py-2.5 text-sm outline-none " + (upper ? "uppercase" : "tabular-nums"), style: { color: TEXT } }),
+            suffix && React.createElement("span", { className: "px-3 text-xs font-medium", style: { color: MUTE } }, suffix))));
+}
+function Segmented({ items, value, onChange, thumbColor, layout = "row" }) {
+    const n = items.length;
+    const idx = Math.max(0, items.findIndex((i) => i.id === value));
+    const col = typeof thumbColor === "function" ? thumbColor(value) : thumbColor;
+    const pad = 4, radius = 14;
+    return (React.createElement("div", { style: { display: "grid", gridTemplateColumns: `repeat(${n},1fr)`, position: "relative", padding: pad, borderRadius: radius, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.10)" } },
+        React.createElement("div", { className: "seg-thumb", "aria-hidden": true, style: { position: "absolute", top: pad, bottom: pad, left: pad, width: `calc((100% - ${pad * 2}px)/${n})`, transform: `translateX(${idx * 100}%)`, background: col, borderRadius: radius - 4, boxShadow: `0 6px 18px ${col}55, inset 0 1px 0 rgba(255,255,255,0.35)`, transition: "transform .36s cubic-bezier(.34,1.18,.4,1), background-color .28s ease" } }),
+        items.map((it) => {
+            const active = it.id === value;
+            const Icon = it.icon;
+            return (React.createElement("button", { key: it.id, onClick: () => onChange(it.id), className: "relative z-10 flex items-center justify-center gap-1.5 transition active:scale-95 " + (layout === "col" ? "flex-col gap-1 py-2" : "py-2 text-sm font-medium"), style: { color: active ? "#fff" : MUTE, transition: "color .2s ease, transform .15s ease" } },
+                Icon && React.createElement(Icon, { size: layout === "col" ? 18 : 15, style: { color: active ? "#fff" : (layout === "col" ? TEXT : "currentColor") } }),
+                React.createElement("span", { className: layout === "col" ? "text-[10px] font-semibold" : "" }, it.label)));
+        })));
+}
+function Result({ label, value, dp = 2, prefix = "", suffix = "", hint, tone, accent }) {
+    const color = tone === "good" ? GREEN : tone === "bad" ? RED : tone === "accent" ? accent : TEXT;
+    return (React.createElement("div", { className: "flex items-baseline justify-between py-2.5", style: { borderBottom: "1px solid rgba(255,255,255,0.08)" } },
+        React.createElement("span", { className: "text-sm", style: { color: MUTE } }, label),
+        React.createElement("span", { className: "text-right" },
+            React.createElement(Num, { value: value, dp: dp, prefix: prefix, suffix: suffix, className: "text-base tabular-nums", style: { color } }),
+            hint && React.createElement("span", { className: "ml-2 text-xs", style: { color: MUTE } }, hint))));
+}
+const Card = ({ children, className = "", style }) => React.createElement("div", { className: className, style: { ...glass, ...style } }, children);
+/* ---------------- Калькулятор ---------------- */
+const CALC_TABS = [{ id: "size", label: "Размер", icon: Calculator }, { id: "liq", label: "Ликвид.", icon: Crosshair }, { id: "pnl", label: "PnL/R:R", icon: Activity }, { id: "margin", label: "Маржа", icon: Scale }];
+const SIDES = [{ id: "long", label: "Лонг", icon: TrendingUp }, { id: "short", label: "Шорт", icon: TrendingDown }];
+const MODES = [{ id: "simple", label: "Простой" }, { id: "pro", label: "Профи" }];
+function CalculatorsModule({ symbols }) {
+    const [mode, setMode] = useState("simple");
+    const pro = mode === "pro";
+    const [tab, setTab] = useState("size");
+    const accent = VIOLET;
+    const [symbol, setSymbol] = useState("BTC-USDT");
+    const [query, setQuery] = useState("BTC-USDT");
+    const [open, setOpen] = useState(false);
+    const [price, setPrice] = useState(64250);
+    const [status, setStatus] = useState("idle");
+    const [side, setSide] = useState("long");
+    const [entry, setEntry] = useState("64250");
+    const [stop, setStop] = useState("63600");
+    const [target, setTarget] = useState("65800");
+    const [balance, setBalance] = useState("1000");
+    const [risk, setRisk] = useState("1");
+    const [leverage, setLeverage] = useState("10");
+    const [notional, setNotional] = useState("5000");
+    const [mmr, setMmr] = useState("0.5");
+    const fetchPrice = useCallback(async (sym, apply) => {
+        var _a, _b, _c, _d, _e;
+        setStatus("loading");
+        try {
+            const r = await fetch(bingxUrl("/openApi/swap/v2/quote/price", sym));
+            const j = await r.json();
+            const p = num((_e = (_b = (_a = j === null || j === void 0 ? void 0 : j.data) === null || _a === void 0 ? void 0 : _a.price) !== null && _b !== void 0 ? _b : (_d = (_c = j === null || j === void 0 ? void 0 : j.data) === null || _c === void 0 ? void 0 : _c[0]) === null || _d === void 0 ? void 0 : _d.price) !== null && _e !== void 0 ? _e : j === null || j === void 0 ? void 0 : j.price);
+            if (p > 0) {
+                setPrice(p);
+                setStatus("live");
+                if (apply)
+                    setEntry(String(p));
+                return;
+            }
+            throw new Error();
+        }
+        catch (_f) {
+            const fb = BASE_PRICE[sym];
+            setStatus("mock");
+            if (fb) {
+                setPrice(fb);
+                if (apply)
+                    setEntry(String(fb));
+            }
+        }
+    }, []);
+    useEffect(() => { fetchPrice(symbol, true); }, [symbol, fetchPrice]);
+    const filtered = symbols.filter((s) => s.includes(query.toUpperCase())).slice(0, 60);
+    const sideColor = (v) => v === "long" ? GREEN : RED;
+    const e = num(entry), sp = num(stop), t = num(target), lev = num(leverage) || 1;
+    const riskAmount = num(balance) * (num(risk) / 100);
+    const perUnit = Math.abs(e - sp);
+    const sizeCoins = perUnit > 0 ? riskAmount / perUnit : NaN;
+    const sizeNotional = sizeCoins * e;
+    const sizeMargin = sizeNotional / lev;
+    const imr = 1 / lev;
+    const mm = (num(mmr) || 0) / 100;
+    const liq = side === "long" ? e * (1 - imr + mm) : e * (1 + imr - mm);
+    const liqDist = e > 0 ? (Math.abs(liq - e) / e) * 100 : NaN;
+    const dir = side === "long" ? 1 : -1;
+    const pnlT = num(notional) * (e > 0 ? t / e - 1 : 0) * dir;
+    const pnlS = num(notional) * (e > 0 ? sp / e - 1 : 0) * dir;
+    const rr = Math.abs(e - sp) > 0 ? Math.abs(t - e) / Math.abs(e - sp) : NaN;
+    const roeT = (num(notional) / lev) > 0 ? (pnlT / (num(notional) / lev)) * 100 : NaN;
+    const marginReq = num(notional) / lev;
+    const maxNot = num(balance) * lev;
+    const mShare = num(balance) > 0 ? (marginReq / num(balance)) * 100 : NaN;
+    const badge = status === "live" ? { text: "живая цена", c: GREEN, Icon: Wifi } : status === "loading" ? { text: "загрузка…", c: MUTE, Icon: RefreshCw } : { text: "пример (нужен прокси)", c: CORAL, Icon: WifiOff };
+    return (React.createElement("div", { className: "space-y-4" },
+        React.createElement("div", { className: "flex items-center justify-between" },
+            React.createElement("div", { className: "text-lg font-semibold", style: { color: TEXT } }, "\u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440\u044B"),
+            React.createElement(Segmented, { items: MODES, value: mode, onChange: setMode, thumbColor: BRAND })),
+        React.createElement(Card, { className: "relative p-4" },
+            React.createElement("div", { className: "flex items-end gap-3" },
+                React.createElement("label", { className: "flex-1" },
+                    React.createElement("span", { className: "mb-1 block text-xs font-medium uppercase tracking-wider", style: { color: MUTE } }, "\u041C\u043E\u043D\u0435\u0442\u0430"),
+                    React.createElement("div", { className: "ll-field flex items-center", style: fieldStyle },
+                        React.createElement(Search, { size: 15, className: "ml-3", style: { color: MUTE } }),
+                        React.createElement("input", { value: query, placeholder: "BTC, SOL\u2026", onChange: (ev) => { setQuery(ev.target.value); setOpen(true); }, onFocus: () => setOpen(true), onBlur: () => setTimeout(() => setOpen(false), 150), className: "w-full bg-transparent px-2 py-2.5 text-sm uppercase outline-none", style: { color: TEXT } }))),
+                React.createElement("div", { className: "flex-1 text-right" },
+                    React.createElement("span", { className: "mb-1 block text-xs font-medium uppercase tracking-wider", style: { color: MUTE } }, "\u0426\u0435\u043D\u0430"),
+                    React.createElement(Num, { value: price, dp: priceDp(price), className: "text-2xl font-semibold tabular-nums tracking-tight", style: { color: BRAND } }))),
+            open && filtered.length > 0 && (React.createElement("ul", { className: "absolute left-4 right-4 z-20 mt-1 max-h-56 overflow-auto", style: { background: "#1B1E26", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 16, boxShadow: "0 18px 50px rgba(0,0,0,0.6)" } }, filtered.map((sv) => (React.createElement("li", { key: sv },
+                React.createElement("button", { onMouseDown: () => { setSymbol(sv); setQuery(sv); setOpen(false); }, className: "ll-item block w-full px-3 py-2 text-left text-sm", style: { color: sv === symbol ? BRAND : TEXT } }, sv)))))),
+            React.createElement("div", { className: "mt-3 flex items-center justify-between" },
+                React.createElement("span", { className: "flex items-center gap-1.5 text-xs font-medium", style: { color: badge.c } },
+                    React.createElement(badge.Icon, { size: 13 }),
+                    " ",
+                    badge.text),
+                React.createElement("button", { onClick: () => fetchPrice(symbol, true), className: "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition active:scale-95", style: { background: BRAND, color: "#fff", boxShadow: `0 6px 18px ${BRAND}55, inset 0 1px 0 rgba(255,255,255,0.35)` } },
+                    React.createElement(RefreshCw, { size: 13 }),
+                    " \u0412\u043E \u0432\u0445\u043E\u0434"))),
+        React.createElement(Segmented, { items: CALC_TABS, value: tab, onChange: setTab, thumbColor: VIOLET, layout: "col" }),
+        React.createElement("div", { key: tab },
+            tab === "size" && (React.createElement("div", { className: "space-y-4" },
+                React.createElement(Card, { className: "space-y-3 p-4" },
+                    React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+                        React.createElement(Field, { label: "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", suffix: "$", value: balance, onChange: setBalance }),
+                        React.createElement(Field, { label: "\u0420\u0438\u0441\u043A", suffix: "%", value: risk, onChange: setRisk }),
+                        React.createElement(Field, { label: "\u0412\u0445\u043E\u0434", suffix: "$", value: entry, onChange: setEntry }),
+                        React.createElement(Field, { label: "\u0421\u0442\u043E\u043F", suffix: "$", value: stop, onChange: setStop })),
+                    pro && React.createElement(Field, { label: "\u041F\u043B\u0435\u0447\u043E", suffix: "x", value: leverage, onChange: setLeverage })),
+                React.createElement(Card, { className: "p-4" },
+                    React.createElement(Result, { label: "\u0420\u0430\u0437\u043C\u0435\u0440 \u043F\u043E\u0437\u0438\u0446\u0438\u0438", value: sizeCoins, dp: 4, hint: "\u043C\u043E\u043D\u0435\u0442", tone: "accent", accent: accent }),
+                    React.createElement(Result, { label: "\u041D\u043E\u043C\u0438\u043D\u0430\u043B", value: sizeNotional, prefix: "$ " }),
+                    React.createElement(Result, { label: "\u0421\u0443\u043C\u043C\u0430 \u0440\u0438\u0441\u043A\u0430", value: riskAmount, prefix: "$ ", tone: "bad" }),
+                    pro && React.createElement(Result, { label: "\u041C\u0430\u0440\u0436\u0430", value: sizeMargin, prefix: "$ " })))),
+            tab === "liq" && (React.createElement("div", { className: "space-y-4" },
+                React.createElement(Card, { className: "space-y-3 p-4" },
+                    React.createElement(Segmented, { items: SIDES, value: side, onChange: setSide, thumbColor: sideColor }),
+                    React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+                        React.createElement(Field, { label: "\u0412\u0445\u043E\u0434", suffix: "$", value: entry, onChange: setEntry }),
+                        React.createElement(Field, { label: "\u041F\u043B\u0435\u0447\u043E", suffix: "x", value: leverage, onChange: setLeverage })),
+                    pro && React.createElement(Field, { label: "Maint. margin", suffix: "%", value: mmr, onChange: setMmr })),
+                React.createElement(Card, { className: "p-4" },
+                    React.createElement(Result, { label: "\u0426\u0435\u043D\u0430 \u043B\u0438\u043A\u0432\u0438\u0434\u0430\u0446\u0438\u0438", value: liq, dp: priceDp(liq), prefix: "$ ", tone: "bad" }),
+                    React.createElement(Result, { label: "\u0414\u043E \u043B\u0438\u043A\u0432\u0438\u0434\u0430\u0446\u0438\u0438", value: liqDist, suffix: " %", hint: "\u043E\u0442 \u0432\u0445\u043E\u0434\u0430" })))),
+            tab === "pnl" && (React.createElement("div", { className: "space-y-4" },
+                React.createElement(Card, { className: "space-y-3 p-4" },
+                    React.createElement(Segmented, { items: SIDES, value: side, onChange: setSide, thumbColor: sideColor }),
+                    React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+                        React.createElement(Field, { label: "\u0412\u0445\u043E\u0434", suffix: "$", value: entry, onChange: setEntry }),
+                        React.createElement(Field, { label: "\u041D\u043E\u043C\u0438\u043D\u0430\u043B", suffix: "$", value: notional, onChange: setNotional }),
+                        React.createElement(Field, { label: "\u0422\u0435\u0439\u043A", suffix: "$", value: target, onChange: setTarget }),
+                        React.createElement(Field, { label: "\u0421\u0442\u043E\u043F", suffix: "$", value: stop, onChange: setStop })),
+                    pro && React.createElement(Field, { label: "\u041F\u043B\u0435\u0447\u043E", suffix: "x", value: leverage, onChange: setLeverage })),
+                React.createElement(Card, { className: "p-4" },
+                    React.createElement(Result, { label: "PnL \u043F\u0440\u0438 \u0442\u0435\u0439\u043A\u0435", value: pnlT, prefix: "$ ", tone: "good" }),
+                    React.createElement(Result, { label: "PnL \u043F\u0440\u0438 \u0441\u0442\u043E\u043F\u0435", value: pnlS, prefix: "$ ", tone: "bad" }),
+                    React.createElement(Result, { label: "R:R", value: rr, suffix: " : 1", tone: "accent", accent: accent }),
+                    pro && React.createElement(Result, { label: "ROE \u043F\u0440\u0438 \u0442\u0435\u0439\u043A\u0435", value: roeT, suffix: " %", tone: "good" })))),
+            tab === "margin" && (React.createElement("div", { className: "space-y-4" },
+                React.createElement(Card, { className: "space-y-3 p-4" },
+                    React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+                        React.createElement(Field, { label: "\u041D\u043E\u043C\u0438\u043D\u0430\u043B", suffix: "$", value: notional, onChange: setNotional }),
+                        React.createElement(Field, { label: "\u041F\u043B\u0435\u0447\u043E", suffix: "x", value: leverage, onChange: setLeverage })),
+                    pro && React.createElement(Field, { label: "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", suffix: "$", value: balance, onChange: setBalance })),
+                React.createElement(Card, { className: "p-4" },
+                    React.createElement(Result, { label: "\u0422\u0440\u0435\u0431\u0443\u0435\u043C\u0430\u044F \u043C\u0430\u0440\u0436\u0430", value: marginReq, prefix: "$ ", tone: "accent", accent: accent }),
+                    pro && React.createElement(React.Fragment, null,
+                        React.createElement(Result, { label: "\u0414\u043E\u043B\u044F \u0434\u0435\u043F\u043E\u0437\u0438\u0442\u0430", value: mShare, suffix: " %" }),
+                        React.createElement(Result, { label: "\u041C\u0430\u043A\u0441. \u043F\u043E\u0437\u0438\u0446\u0438\u044F", value: maxNot, prefix: "$ " }))))))));
+}
+/* ---------------- Скринер ---------------- */
+const SC_FILTERS = [{ id: "all", label: "Все" }, { id: "gain", label: "Рост" }, { id: "lose", label: "Падение" }];
+const SC_SORTS = [{ id: "vol", label: "Объём" }, { id: "chg", label: "Изм. %" }, { id: "price", label: "Цена" }];
+function ScreenerModule({ tickers, status, reload }) {
+    const [query, setQuery] = useState("");
+    const [filter, setFilter] = useState("all");
+    const [sort, setSort] = useState("vol");
+    const [desc, setDesc] = useState(true);
+    let rows = tickers.filter((t) => t.symbol.includes(query.toUpperCase()));
+    if (filter === "gain")
+        rows = rows.filter((t) => t.chg >= 0);
+    if (filter === "lose")
+        rows = rows.filter((t) => t.chg < 0);
+    rows = [...rows].sort((a, b) => { const k = sort === "chg" ? "chg" : sort === "price" ? "price" : "vol"; return desc ? b[k] - a[k] : a[k] - b[k]; }).slice(0, 120);
+    const badge = status === "live" ? { text: "живые данные", c: GREEN, Icon: Wifi } : status === "loading" ? { text: "загрузка…", c: MUTE, Icon: RefreshCw } : { text: "пример (нужен прокси)", c: CORAL, Icon: WifiOff };
+    return (React.createElement("div", { className: "space-y-3" },
+        React.createElement("div", { className: "flex items-center justify-between" },
+            React.createElement("div", { className: "text-lg font-semibold", style: { color: TEXT } },
+                "\u0421\u043A\u0440\u0438\u043D\u0435\u0440 ",
+                React.createElement("span", { className: "text-xs font-normal", style: { color: MUTE } },
+                    "\u00B7 ",
+                    rows.length,
+                    " \u043F\u0430\u0440")),
+            React.createElement("button", { onClick: reload, className: "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition active:scale-95", style: { background: BRAND, color: "#fff", boxShadow: `0 6px 18px ${BRAND}55, inset 0 1px 0 rgba(255,255,255,0.35)` } },
+                React.createElement(RefreshCw, { size: 13 }),
+                " \u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C")),
+        React.createElement("div", { className: "ll-field flex items-center", style: fieldStyle },
+            React.createElement(Search, { size: 15, className: "ml-3", style: { color: MUTE } }),
+            React.createElement("input", { value: query, onChange: (e) => setQuery(e.target.value), placeholder: "\u041F\u043E\u0438\u0441\u043A: BTC, SOL\u2026", className: "w-full bg-transparent px-2 py-2.5 text-sm uppercase outline-none", style: { color: TEXT } })),
+        React.createElement(Segmented, { items: SC_FILTERS, value: filter, onChange: setFilter, thumbColor: VIOLET }),
+        React.createElement("div", { className: "flex items-center gap-2" },
+            React.createElement("div", { className: "flex-1" },
+                React.createElement(Segmented, { items: SC_SORTS, value: sort, onChange: setSort, thumbColor: VIOLET })),
+            React.createElement("button", { onClick: () => setDesc((d) => !d), className: "flex h-9 w-10 items-center justify-center rounded-xl transition active:scale-95", style: { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.10)", color: TEXT } }, desc ? React.createElement(TrendingDown, { size: 16 }) : React.createElement(TrendingUp, { size: 16 }))),
+        React.createElement(Card, { style: { padding: 0, overflow: "hidden" } },
+            React.createElement("div", { style: { maxHeight: 360, overflowY: "auto" } }, rows.length === 0 ? (React.createElement("div", { className: "px-4 py-10 text-center text-sm", style: { color: MUTE } }, "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E")) : rows.map((t) => {
+                const up = t.chg >= 0;
+                const c = up ? GREEN : RED;
+                return (React.createElement("div", { key: t.symbol, className: "flex items-center justify-between px-4 py-3", style: { borderBottom: "1px solid rgba(255,255,255,0.07)" } },
+                    React.createElement("div", { className: "min-w-0" },
+                        React.createElement("div", { className: "text-sm font-semibold", style: { color: TEXT } },
+                            t.symbol.replace("-USDT", ""),
+                            React.createElement("span", { className: "text-xs font-normal", style: { color: MUTE } }, "/USDT")),
+                        React.createElement("div", { className: "text-xs", style: { color: MUTE } }, fmtVol(t.vol))),
+                    React.createElement("div", { className: "text-right" },
+                        React.createElement("div", { className: "text-sm tabular-nums", style: { color: TEXT } }, fmt(t.price, priceDp(t.price))),
+                        React.createElement("div", { className: "flex items-center justify-end gap-1 text-xs font-medium tabular-nums", style: { color: c } },
+                            up ? React.createElement(TrendingUp, { size: 12 }) : React.createElement(TrendingDown, { size: 12 }),
+                            up ? "+" : "",
+                            t.chg.toFixed(2),
+                            "%"))));
+            }))),
+        React.createElement("span", { className: "flex items-center gap-1.5 text-xs font-medium", style: { color: badge.c } },
+            React.createElement(badge.Icon, { size: 13 }),
+            " ",
+            badge.text)));
+}
+/* ---------------- Дневник ---------------- */
+const JR_FILTERS = [{ id: "all", label: "Все" }, { id: "win", label: "В плюс" }, { id: "lose", label: "В минус" }];
+let _id = 100;
+function mkTrade(symbol, side, entry, exit, size, ts) { const pnl = (exit - entry) * size * (side === "long" ? 1 : -1); return { id: _id++, symbol, side, entry, exit, size, pnl, ts }; }
+const SEED = [mkTrade("BTC-USDT", "long", 61200, 63400, 0.05, Date.now() - 864e5 * 5), mkTrade("SOL-USDT", "short", 152, 161, 12, Date.now() - 864e5 * 3), mkTrade("ETH-USDT", "long", 3080, 3245, 1.2, Date.now() - 864e5 * 2), mkTrade("PEPE-USDT", "long", 0.0000112, 0.0000098, 5e7, Date.now() - 864e5)];
+function StatTile({ label, children, hint }) { return (React.createElement("div", { className: "rounded-2xl p-3", style: { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" } },
+    React.createElement("div", { className: "mb-1 text-xs font-medium uppercase tracking-wider", style: { color: MUTE } }, label),
+    React.createElement("div", { className: "text-xl font-semibold tabular-nums tracking-tight" }, children),
+    hint && React.createElement("div", { className: "mt-0.5 text-xs", style: { color: MUTE } }, hint))); }
+function JournalModule() {
+    const [trades, setTrades] = useState(SEED);
+    const [filter, setFilter] = useState("all");
+    const [formOpen, setFormOpen] = useState(false);
+    const [symbol, setSymbol] = useState("BTC");
+    const [side, setSide] = useState("long");
+    const [entry, setEntry] = useState("");
+    const [exit, setExit] = useState("");
+    const [size, setSize] = useState("");
+    const wins = trades.filter((t) => t.pnl > 0), losses = trades.filter((t) => t.pnl < 0);
+    const winRate = trades.length ? (wins.length / trades.length) * 100 : 0;
+    const totalPnl = trades.reduce((s, t) => s + t.pnl, 0);
+    const lossSum = Math.abs(losses.reduce((s, t) => s + t.pnl, 0));
+    const pf = lossSum > 0 ? wins.reduce((s, t) => s + t.pnl, 0) / lossSum : Infinity;
+    let list = [...trades].sort((a, b) => b.ts - a.ts);
+    if (filter === "win")
+        list = list.filter((t) => t.pnl > 0);
+    if (filter === "lose")
+        list = list.filter((t) => t.pnl < 0);
+    const canAdd = num(entry) > 0 && num(exit) > 0 && num(size) > 0;
+    const add = () => { if (!canAdd)
+        return; const sym = symbol.trim().toUpperCase().replace("-USDT", "") + "-USDT"; setTrades((p) => [mkTrade(sym, side, num(entry), num(exit), num(size), Date.now()), ...p]); setEntry(""); setExit(""); setSize(""); setFormOpen(false); };
+    const remove = (id) => setTrades((p) => p.filter((t) => t.id !== id));
+    return (React.createElement("div", { className: "space-y-4" },
+        React.createElement("div", { className: "flex items-center justify-between" },
+            React.createElement("div", { className: "text-lg font-semibold", style: { color: TEXT } },
+                "\u0414\u043D\u0435\u0432\u043D\u0438\u043A ",
+                React.createElement("span", { className: "text-xs font-normal", style: { color: MUTE } },
+                    "\u00B7 ",
+                    trades.length,
+                    " \u0441\u0434\u0435\u043B\u043E\u043A")),
+            React.createElement("button", { onClick: () => setFormOpen((o) => !o), className: "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition active:scale-95", style: { background: formOpen ? "rgba(255,255,255,0.06)" : BRAND, color: formOpen ? TEXT : "#fff", border: formOpen ? "1px solid rgba(255,255,255,0.12)" : "none", boxShadow: formOpen ? "none" : `0 6px 18px ${BRAND}55, inset 0 1px 0 rgba(255,255,255,0.35)` } },
+                formOpen ? React.createElement(X, { size: 13 }) : React.createElement(Plus, { size: 13 }),
+                " ",
+                formOpen ? "Закрыть" : "Сделка")),
+        React.createElement(Card, { className: "grid grid-cols-2 gap-3 p-4" },
+            React.createElement(StatTile, { label: "\u0412\u0438\u043D\u0440\u0435\u0439\u0442", hint: `${wins.length}П / ${losses.length}У` },
+                React.createElement(Num, { value: winRate, dp: 1, suffix: " %", style: { color: winRate >= 50 ? GREEN : RED } })),
+            React.createElement(StatTile, { label: "\u041E\u0431\u0449\u0438\u0439 PnL" },
+                React.createElement(Num, { value: totalPnl, prefix: "$ ", style: { color: totalPnl >= 0 ? GREEN : RED } })),
+            React.createElement(StatTile, { label: "\u041F\u0440\u043E\u0444\u0438\u0442-\u0444\u0430\u043A\u0442\u043E\u0440" }, lossSum > 0 ? React.createElement(Num, { value: pf, style: { color: VIOLET } }) : React.createElement("span", { style: { color: VIOLET } }, "\u221E")),
+            React.createElement(StatTile, { label: "\u0421\u0434\u0435\u043B\u043E\u043A" },
+                React.createElement(Num, { value: trades.length, dp: 0, style: { color: TEXT } }))),
+        formOpen && (React.createElement(Card, { className: "space-y-3 p-4" },
+            React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+                React.createElement(Field, { label: "\u041C\u043E\u043D\u0435\u0442\u0430", value: symbol, onChange: setSymbol, placeholder: "BTC", upper: true }),
+                React.createElement("div", null,
+                    React.createElement("span", { className: "mb-1 block text-xs font-medium uppercase tracking-wider", style: { color: MUTE } }, "\u0421\u0442\u043E\u0440\u043E\u043D\u0430"),
+                    React.createElement(Segmented, { items: SIDES, value: side, onChange: setSide, thumbColor: (v) => v === "long" ? GREEN : RED })),
+                React.createElement(Field, { label: "\u0412\u0445\u043E\u0434", suffix: "$", value: entry, onChange: setEntry }),
+                React.createElement(Field, { label: "\u0412\u044B\u0445\u043E\u0434", suffix: "$", value: exit, onChange: setExit })),
+            React.createElement(Field, { label: "\u0420\u0430\u0437\u043C\u0435\u0440", suffix: "\u043C\u043E\u043D\u0435\u0442", value: size, onChange: setSize }),
+            React.createElement("button", { onClick: add, disabled: !canAdd, className: "w-full rounded-xl py-2.5 text-sm font-semibold transition active:scale-95", style: { background: canAdd ? BRAND : "rgba(255,255,255,0.06)", color: canAdd ? "#fff" : MUTE, boxShadow: canAdd ? `0 6px 18px ${BRAND}55, inset 0 1px 0 rgba(255,255,255,0.35)` : "none" } }, "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0441\u0434\u0435\u043B\u043A\u0443"))),
+        React.createElement(Segmented, { items: JR_FILTERS, value: filter, onChange: setFilter, thumbColor: VIOLET }),
+        React.createElement(Card, { style: { padding: 0, overflow: "hidden" } }, list.length === 0 ? (React.createElement("div", { className: "px-4 py-10 text-center text-sm", style: { color: MUTE } }, trades.length === 0 ? "Сделок пока нет" : "В этом фильтре пусто")) : (React.createElement("div", { style: { maxHeight: 300, overflowY: "auto" } }, list.map((t) => {
+            const up = t.pnl >= 0;
+            const c = up ? GREEN : RED;
+            const sc = t.side === "long" ? GREEN : RED;
+            return (React.createElement("div", { key: t.id, className: "flex items-center justify-between px-4 py-3", style: { borderBottom: "1px solid rgba(255,255,255,0.07)" } },
+                React.createElement("div", { className: "min-w-0" },
+                    React.createElement("div", { className: "flex items-center gap-2" },
+                        React.createElement("span", { className: "text-sm font-semibold", style: { color: TEXT } }, t.symbol.replace("-USDT", "")),
+                        React.createElement("span", { className: "rounded-md px-1.5 py-0.5 text-[10px] font-semibold", style: { background: sc + "26", color: sc } }, t.side === "long" ? "Лонг" : "Шорт")),
+                    React.createElement("div", { className: "text-xs tabular-nums", style: { color: MUTE } },
+                        fmt(t.entry, priceDp(t.entry)),
+                        " \u2192 ",
+                        fmt(t.exit, priceDp(t.exit)),
+                        " \u00B7 ",
+                        shortDate(t.ts))),
+                React.createElement("div", { className: "flex items-center gap-3" },
+                    React.createElement("span", { className: "text-sm font-semibold tabular-nums", style: { color: c } },
+                        up ? "+" : "−",
+                        "$",
+                        fmt(Math.abs(t.pnl))),
+                    React.createElement("button", { onClick: () => remove(t.id), className: "transition active:scale-90", style: { color: MUTE } },
+                        React.createElement(X, { size: 15 })))));
+        }))))));
+}
+/* ============ Интеграция: Радар, Заработай, воронка ============ */
+const RADAR_URL = "/api/radar";
+const DM_URL = "https://t.me/your_manager"; // ЗАМЕНИ на свой личный диалог/менеджера
+const BINGX_REF = "https://bingx.com/invite/YOURCODE"; // ЗАМЕНИ на свою реферальную ссылку BingX
+const POLL_MS = 45000;
+const openDM = () => { try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(DM_URL);
+    }
+    else {
+        window.open(DM_URL, "_blank");
+    }
+}
+catch (e) { } };
+const TGWA = (typeof window !== "undefined" && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+async function apiMe() {
+    try {
+        const initData = TGWA ? (TGWA.initData || "") : "";
+        const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData }) });
+        return await r.json();
+    }
+    catch (e) {
+        return { ok: false, guest: true, user: { name: "трейдер", isVip: false, points: 0, completedQuests: [], canSpinToday: true, bestDiscount: 0 } };
+    }
+}
+const KIND = { pump: { label: "Памп", color: TEAL, Icon: Flame }, dump: { label: "Дамп", color: CORAL, Icon: TrendingDown }, vol: { label: "Волат.", color: VIOLET, Icon: Activity } };
+const SENTM = { pos: { l: "позитив", c: TEAL }, neu: { l: "нейтрально", c: MUTE }, neg: { l: "негатив", c: CORAL } };
+function newsExample(symbol) { const r = rng(symbol + "|news"); const catalyst = r() > 0.42; const n = 1 + Math.floor(r() * 6); const sv = r(); const sent = sv < 0.55 ? "pos" : sv < 0.82 ? "neu" : "neg"; return { catalyst, src: "CryptoPanic", n, sent }; }
+const SENS = [{ id: "low", label: "Низкая" }, { id: "mid", label: "Средняя" }, { id: "high", label: "Высокая" }];
+const SENS_THR = { low: 5, mid: 3, high: 2 };
+const RTYPES = [{ id: "all", label: "Все" }, { id: "pump", label: "Пампы" }, { id: "dump", label: "Дампы" }];
+const VOLS = [{ id: "0", label: "Любой", v: 0 }, { id: "1m", label: "$1M+", v: 1e6 }, { id: "10m", label: "$10M+", v: 1e7 }, { id: "50m", label: "$50M+", v: 5e7 }];
+function radarMock(sens, type, minVol) {
+    const thr = SENS_THR[sens];
+    let rows = SYMS.map((symbol) => { const r = rng(symbol + "|r"); const moveX = 1 + r() * 8, volX = 1 + r() * 8; const dir = r() < 0.5 ? -1 : 1; const ret1m = +(dir * (0.05 + r() * 1.2)).toFixed(3); const vol24 = Math.round((0.4 + r() * 9) * 1e8); const anomalyX = Math.max(moveX, volX); const score = Math.round(100 * (0.6 * Math.min(1, moveX / 8) + 0.4 * Math.min(1, volX / 8))); let kind = ret1m >= 0 ? "pump" : "dump"; if (Math.abs(ret1m) < 0.15 && volX >= 3)
+        kind = "vol"; return { symbol, vol24, ret1m, moveX: +moveX.toFixed(2), volX: +volX.toFixed(2), anomalyX: +anomalyX.toFixed(2), score, kind, ready: true }; }).filter((t) => t.anomalyX >= thr && t.vol24 >= minVol);
+    if (type !== "all")
+        rows = rows.filter((t) => t.kind === type || (type === "pump" && t.kind === "vol" && t.ret1m >= 0) || (type === "dump" && t.kind === "vol" && t.ret1m < 0));
+    return rows.sort((a, b) => b.score - a.score).slice(0, 60);
+}
+function RadarModule() {
+    const [rows, setRows] = useState([]);
+    const [status, setStatus] = useState("loading");
+    const [meta, setMeta] = useState(null);
+    const [sens, setSens] = useState("mid");
+    const [type, setType] = useState("all");
+    const [volId, setVolId] = useState("0");
+    const [query, setQuery] = useState("");
+    const timer = useRef(null);
+    const minVol = VOLS.find((v) => v.id === volId).v;
+    const load = useCallback(async () => { try {
+        const r = await fetch(`${RADAR_URL}?sens=${sens}&type=${type}&minVol=${minVol}&limit=60`, { cache: "no-store" });
+        const j = await r.json();
+        if (j && Array.isArray(j.rows)) {
+            setRows(j.rows);
+            setMeta(j.meta || null);
+            setStatus("live");
+            return;
+        }
+        throw new Error();
+    }
+    catch (_a) {
+        setRows(radarMock(sens, type, minVol));
+        setMeta(null);
+        setStatus("mock");
+    } }, [sens, type, minVol]);
+    useEffect(() => { load(); timer.current = setInterval(load, POLL_MS); return () => clearInterval(timer.current); }, [load]);
+    const view = query ? rows.filter((t) => t.symbol.includes(query.toUpperCase())) : rows;
+    const badge = status === "live" ? { text: "живой движок", c: TEAL, Icon: Wifi } : status === "loading" ? { text: "подключение…", c: MUTE, Icon: RefreshCw } : { text: "пример (нет связи с движком)", c: CORAL, Icon: WifiOff };
+    const warming = status === "live" && meta && meta.warmingUp;
+    return (React.createElement("div", { className: "space-y-3" },
+        React.createElement("div", { className: "flex items-center justify-between" },
+            React.createElement("div", { className: "text-lg font-semibold", style: { color: TEXT } },
+                "Pump/Dump \u0440\u0430\u0434\u0430\u0440 ",
+                React.createElement("span", { className: "text-xs font-normal", style: { color: MUTE } },
+                    "\u00B7 ",
+                    view.length)),
+            React.createElement("button", { onClick: load, className: "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition active:scale-95", style: { background: BRAND, color: "#fff", boxShadow: `0 6px 18px ${BRAND}55, inset 0 1px 0 rgba(255,255,255,0.35)` } },
+                React.createElement(RefreshCw, { size: 13 }),
+                " \u0421\u043A\u0430\u043D")),
+        React.createElement("div", { className: "flex items-start gap-2 rounded-2xl p-3", style: { border: `1px solid ${CORAL}44`, background: CORAL + "14" } },
+            React.createElement(AlertTriangle, { size: 15, className: "mt-0.5 shrink-0", style: { color: CORAL } }),
+            React.createElement("span", { className: "text-xs", style: { color: TEXT } }, "\u0412\u044B\u0441\u043E\u043A\u0438\u0439 \u0431\u0430\u043B\u043B = \u0430\u043D\u043E\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u044C \u0438 \u0440\u0438\u0441\u043A \u043C\u0430\u043D\u0438\u043F\u0443\u043B\u044F\u0446\u0438\u0438. \u042D\u0442\u043E \u043F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0435\u043D\u0438\u0435, \u0430 \u043D\u0435 \u0441\u0438\u0433\u043D\u0430\u043B.")),
+        warming && (React.createElement("div", { className: "flex items-center gap-2 rounded-2xl p-3 text-xs", style: { border: `1px solid ${VIOLET}44`, background: VIOLET + "14", color: TEXT } },
+            React.createElement(RefreshCw, { size: 14, style: { color: VIOLET } }),
+            " \u0414\u0432\u0438\u0436\u043E\u043A \u043F\u0440\u043E\u0433\u0440\u0435\u0432\u0430\u0435\u0442\u0441\u044F: \u0433\u043E\u0442\u043E\u0432\u043E ",
+            meta.ready,
+            " \u0438\u0437 ",
+            meta.tracked,
+            ".")),
+        React.createElement("div", { className: "ll-field flex items-center", style: fieldStyle },
+            React.createElement(Search, { size: 15, className: "ml-3", style: { color: MUTE } }),
+            React.createElement("input", { value: query, onChange: (e) => setQuery(e.target.value), placeholder: "\u041F\u043E\u0438\u0441\u043A: BTC\u2026", className: "w-full bg-transparent px-2 py-2.5 text-sm uppercase outline-none", style: { color: TEXT } })),
+        React.createElement(Segmented, { items: SENS, value: sens, onChange: setSens, thumbColor: VIOLET }),
+        React.createElement(Segmented, { items: RTYPES, value: type, onChange: setType, thumbColor: VIOLET }),
+        React.createElement(Segmented, { items: VOLS, value: volId, onChange: setVolId, thumbColor: VIOLET }),
+        React.createElement(Card, { style: { padding: 0, overflow: "hidden" } },
+            React.createElement("div", { style: { maxHeight: 360, overflowY: "auto" } }, view.length === 0 ? (React.createElement("div", { className: "px-4 py-10 text-center text-sm", style: { color: MUTE } }, status === "loading" ? "Загрузка…" : "Аномалий не найдено")) : view.map((t) => {
+                const k = KIND[t.kind] || KIND.vol;
+                const up = t.ret1m >= 0;
+                const nw = newsExample(t.symbol);
+                return (React.createElement("div", { key: t.symbol, className: "px-4 py-3", style: { borderBottom: "1px solid rgba(255,255,255,0.07)" } },
+                    React.createElement("div", { className: "flex items-start justify-between" },
+                        React.createElement("div", { className: "min-w-0" },
+                            React.createElement("div", { className: "flex items-center gap-2" },
+                                React.createElement("span", { className: "text-sm font-semibold", style: { color: TEXT } }, t.symbol.replace("-USDT", "")),
+                                React.createElement("span", { className: "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold", style: { background: k.color + "26", color: k.color } },
+                                    React.createElement(k.Icon, { size: 11 }),
+                                    " ",
+                                    k.label)),
+                            React.createElement("div", { className: "mt-0.5 text-xs tabular-nums", style: { color: MUTE } },
+                                "\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u0435 \u00D7",
+                                fmt(t.moveX, 1),
+                                " \u00B7 \u043E\u0431\u044A\u0451\u043C \u00D7",
+                                fmt(t.volX, 1))),
+                        React.createElement("div", { className: "text-right" },
+                            React.createElement("div", { className: "text-base font-semibold tabular-nums", style: { color: k.color } },
+                                "\u00D7",
+                                fmt(t.anomalyX, 1)),
+                            React.createElement("div", { className: "text-xs tabular-nums", style: { color: MUTE } },
+                                up ? "+" : "",
+                                fmt(t.ret1m, 2),
+                                "% \u00B7 ",
+                                fmtVol(t.vol24)))),
+                    React.createElement("div", { className: "mt-2 flex items-center gap-2" },
+                        React.createElement("div", { className: "h-1.5 flex-1 overflow-hidden rounded-full", style: { background: "rgba(255,255,255,0.08)" } },
+                            React.createElement("div", { style: { width: `${t.score}%`, height: "100%", background: k.color, borderRadius: 999 } })),
+                        React.createElement("span", { className: "text-xs font-semibold tabular-nums", style: { color: TEXT, minWidth: 28, textAlign: "right" } }, t.score)),
+                    React.createElement("div", { className: "mt-2 flex items-center justify-between gap-2", style: { borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 8 } },
+                        React.createElement("span", { className: "flex min-w-0 items-center gap-1.5 text-xs", style: { color: MUTE } },
+                            React.createElement(Newspaper, { size: 12, className: "shrink-0" }),
+                            React.createElement("span", { className: "truncate" }, nw.catalyst ? React.createElement(React.Fragment, null,
+                                nw.src,
+                                " \u00B7 ",
+                                nw.n,
+                                " \u043D\u043E\u0432. \u00B7 ",
+                                React.createElement("span", { style: { color: SENTM[nw.sent].c } }, SENTM[nw.sent].l)) : "свежих новостей нет")),
+                        React.createElement("span", { className: "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold", style: { background: (nw.catalyst ? TEAL : CORAL) + "26", color: nw.catalyst ? TEAL : CORAL } }, nw.catalyst ? "катализатор" : "без новостей"))));
+            }))),
+        React.createElement("span", { className: "flex items-center gap-1.5 text-xs font-medium", style: { color: badge.c } },
+            React.createElement(badge.Icon, { size: 13 }),
+            " ",
+            badge.text)));
+}
+function LockedRadar({ bestDisc }) {
+    const sample = radarMock("mid", "all", 0).slice(0, 5);
+    return (React.createElement("div", { className: "space-y-3" },
+        React.createElement("div", { className: "text-lg font-semibold", style: { color: TEXT } }, "Pump/Dump \u0440\u0430\u0434\u0430\u0440"),
+        React.createElement("div", { style: { position: "relative" } },
+            React.createElement("div", { style: { filter: "blur(6px)", pointerEvents: "none", opacity: 0.75 } },
+                React.createElement(Card, { style: { padding: 0, overflow: "hidden" } }, sample.map((t) => { const k = KIND[t.kind] || KIND.vol; return (React.createElement("div", { key: t.symbol, className: "flex items-center justify-between px-4 py-3", style: { borderBottom: "1px solid rgba(255,255,255,0.07)" } },
+                    React.createElement("span", { className: "text-sm font-semibold", style: { color: TEXT } }, t.symbol.replace("-USDT", "")),
+                    React.createElement("span", { className: "text-base font-semibold", style: { color: k.color } },
+                        "\u00D7",
+                        fmt(t.anomalyX, 1)))); }))),
+            React.createElement("div", { style: { position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, textAlign: "center", padding: 16, borderRadius: 24, background: "radial-gradient(circle at center, rgba(18,19,25,0.82) 0%, rgba(18,19,25,0.55) 68%, rgba(18,19,25,0.28) 100%)" } },
+                React.createElement("div", { className: "flex h-12 w-12 items-center justify-center rounded-2xl", style: { background: BRAND, color: "#fff", boxShadow: `0 8px 24px ${BRAND}66` } },
+                    React.createElement(Lock, { size: 22 })),
+                React.createElement("div", { className: "text-base font-semibold", style: { color: TEXT } }, "\u0420\u0430\u0434\u0430\u0440 \u2014 \u0432 VIP"),
+                React.createElement("div", { className: "text-xs", style: { color: MUTE, maxWidth: 260 } }, "\u0420\u0435\u0430\u043B-\u0442\u0430\u0439\u043C \u0434\u0435\u0442\u0435\u043A\u0442\u043E\u0440 \u043F\u0430\u043C\u043F\u043E\u0432/\u0434\u0430\u043C\u043F\u043E\u0432 \u0441 \u043D\u043E\u0432\u043E\u0441\u0442\u043D\u044B\u043C \u0444\u043E\u043D\u043E\u043C. \u041E\u0442\u043A\u0440\u043E\u0439 \u043F\u043E\u043B\u043D\u044B\u0439 \u0434\u043E\u0441\u0442\u0443\u043F."),
+                React.createElement("button", { onClick: openDM, className: "mt-1 rounded-xl px-5 py-2.5 text-sm font-semibold transition active:scale-95", style: { background: BRAND, color: "#fff", boxShadow: `0 6px 18px ${BRAND}66, inset 0 1px 0 rgba(255,255,255,0.35)` } }, bestDisc > 0 ? `Получить доступ −${bestDisc}%` : "Получить доступ"))),
+        React.createElement("div", { className: "text-xs", style: { color: MUTE } }, "\u0414\u043E\u0441\u0442\u0443\u043F \u043E\u0444\u043E\u0440\u043C\u043B\u044F\u0435\u0442\u0441\u044F \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u0434\u0438\u0430\u043B\u043E\u0433\u0435.")));
+}
+async function apiSpin() {
+    try {
+        const initData = TGWA ? (TGWA.initData || "") : "";
+        const r = await fetch("/api/spin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData }) });
+        return await r.json();
+    }
+    catch (e) {
+        return null;
+    }
+}
+async function apiQuest(id, uid) {
+    try {
+        const initData = TGWA ? (TGWA.initData || "") : "";
+        const r = await fetch("/api/quest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData, id, uid }) });
+        return await r.json();
+    }
+    catch (e) {
+        return null;
+    }
+}
+const SEG = [{ label: "−5%", type: "disc", pct: 5, c: "#6E5BD8" }, { label: "−10%", type: "disc", pct: 10, c: "#46B89A" }, { label: "Спин +1", type: "spin", c: "#2E3440" }, { label: "−15%", type: "disc", pct: 15, c: "#6E5BD8" }, { label: "Сигнал", type: "signal", c: "#2E3440" }, { label: "−20%", type: "disc", pct: 20, c: "#46B89A" }, { label: "−10%", type: "disc", pct: 10, c: "#6E5BD8" }, { label: "−30%", type: "disc", pct: 30, c: "#D8553F" }];
+const QUESTS = [{ id: "daily", label: "Ежедневный вход", pts: 10, spin: true, Icon: CalendarCheck }, { id: "bingx", label: "Регистрация на BingX по ссылке", pts: 200, Icon: ExternalLink, hot: true }, { id: "link", label: "Связать аккаунт (UID)", pts: 50, Icon: Check }, { id: "invite", label: "Пригласить друга", pts: 100, Icon: Users }, { id: "journal", label: "3 сделки в дневнике", pts: 30, Icon: BookText }];
+const wpolar = (deg, r) => { const a = deg * Math.PI / 180; return { x: 110 + r * Math.cos(a), y: 110 + r * Math.sin(a) }; };
+function wsegPath(i) { const a0 = i * 45, a1 = (i + 1) * 45; const p0 = wpolar(a0, 100), p1 = wpolar(a1, 100); return `M 110 110 L ${p0.x.toFixed(2)} ${p0.y.toFixed(2)} A 100 100 0 0 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} Z`; }
+function EarnModule({ earn, onBest, openVip }) {
+    const [points, setPoints] = useState(0);
+    const [spins, setSpins] = useState(0);
+    const [done, setDone] = useState({});
+    const [dailyDone, setDailyDone] = useState(false);
+    const [angle, setAngle] = useState(0);
+    const [spinning, setSpinning] = useState(false);
+    const [result, setResult] = useState(null);
+    const [bestDisc, setBestDisc] = useState(0);
+    const [note, setNote] = useState("");
+    useEffect(() => { if (!earn)
+        return; setPoints(earn.points || 0); setSpins(earn.spinsLeft != null ? earn.spinsLeft : ((earn.canSpinToday ? 1 : 0) + (earn.bonusSpins || 0))); setBestDisc(earn.bestDiscount || 0); setDailyDone(!!earn.dailyDone); const d = {}; (earn.completedQuests || []).forEach((id) => { d[id] = true; }); setDone(d); }, [earn]);
+    const complete = async (q) => {
+        if (q.id === "bingx") {
+            try {
+                const tg = window.Telegram && window.Telegram.WebApp;
+                if (tg && tg.openLink)
+                    tg.openLink(BINGX_REF);
+                else
+                    window.open(BINGX_REF, "_blank");
+            }
+            catch (e) { }
+            setNote("После регистрации по ссылке бонус +200 засчитается автоматически.");
+            return;
+        }
+        if (done[q.id] || (q.id === "daily" && dailyDone))
+            return;
+        const r = await apiQuest(q.id);
+        if (!r)
+            return;
+        if (r.ok) {
+            if (r.points != null)
+                setPoints(r.points);
+            if (q.id === "daily") {
+                setDailyDone(true);
+                if (q.spin)
+                    setSpins((s) => s + 1);
+            }
+            else
+                setDone((d) => ({ ...d, [q.id]: true }));
+        }
+        else if (r.reason === "daily_done")
+            setDailyDone(true);
+        else if (r.reason === "done")
+            setDone((d) => ({ ...d, [q.id]: true }));
+        else if (r.reason === "locked")
+            setNote(r.message || "Пока недоступно");
+    };
+    const spin = async () => {
+        if (spinning || spins <= 0)
+            return;
+        setSpinning(true);
+        setResult(null);
+        setNote("");
+        const r = await apiSpin();
+        if (!r || !r.ok) {
+            setSpinning(false);
+            if (r && r.reason === "no_spins")
+                setSpins(0);
+            return;
+        }
+        const idx = r.index;
+        const targetMod = (((270 - (idx * 45 + 22.5)) % 360) + 360) % 360;
+        const final = angle - (angle % 360) + 360 * 5 + targetMod;
+        setAngle(final);
+        setTimeout(() => { const seg = SEG[idx]; setResult(seg); setSpinning(false); if (r.points != null)
+            setPoints(r.points); if (r.spinsLeft != null)
+            setSpins(r.spinsLeft); if (r.bestDiscount != null && r.bestDiscount > bestDisc) {
+            setBestDisc(r.bestDiscount);
+            onBest && onBest(r.bestDiscount);
+        } if (seg.type === "disc" && openVip)
+            setTimeout(() => openVip(), 700); }, 4300);
+    };
+    return (React.createElement("div", { className: "space-y-4" },
+        React.createElement("div", { className: "flex items-center justify-between" },
+            React.createElement("div", { className: "text-lg font-semibold", style: { color: TEXT } }, "\u0417\u0430\u0440\u0430\u0431\u043E\u0442\u0430\u0439 \u0434\u043E\u0441\u0442\u0443\u043F"),
+            React.createElement("div", { className: "flex items-center gap-1.5 rounded-xl px-3 py-1.5", style: { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.10)" } },
+                React.createElement(Sparkles, { size: 14, style: { color: VIOLET } }),
+                React.createElement("span", { className: "text-sm font-semibold tabular-nums", style: { color: TEXT } }, points))),
+        React.createElement(Card, { className: "flex flex-col items-center p-4" },
+            React.createElement("div", { className: "relative", style: { width: 228, height: 236 } },
+                React.createElement("div", { "aria-hidden": true, style: { position: "absolute", top: -2, left: "50%", transform: "translateX(-50%)", zIndex: 3, width: 0, height: 0, borderLeft: "10px solid transparent", borderRight: "10px solid transparent", borderTop: `16px solid ${CORAL}` } }),
+                React.createElement("svg", { viewBox: "0 0 220 220", width: "220", height: "220", style: { position: "absolute", top: 8, left: 4 } },
+                    React.createElement("g", { className: "wheel", style: { transform: `rotate(${angle}deg)`, transformOrigin: "110px 110px" } },
+                        SEG.map((s, i) => (React.createElement("path", { key: i, d: wsegPath(i), fill: s.c, stroke: "rgba(255,255,255,0.14)", strokeWidth: "1" }))),
+                        SEG.map((s, i) => { const mid = i * 45 + 22.5; const p = wpolar(mid, 64); return (React.createElement("text", { key: "t" + i, x: p.x, y: p.y, fill: "#E9E5DA", fontSize: "12", fontWeight: "600", textAnchor: "middle", dominantBaseline: "central", transform: `rotate(${mid + 90} ${p.x} ${p.y})` }, s.label)); })),
+                    React.createElement("circle", { cx: "110", cy: "110", r: "20", fill: "#181A20", stroke: "rgba(255,255,255,0.25)", strokeWidth: "1.5" }),
+                    React.createElement("circle", { cx: "110", cy: "110", r: "6", fill: VIOLET }))),
+            result && (React.createElement("div", { className: "pop mb-2 mt-1 rounded-xl px-3 py-1.5 text-sm font-semibold", style: { background: (result.type === "disc" ? TEAL : VIOLET) + "26", color: result.type === "disc" ? TEAL : VIOLET } }, result.type === "disc" ? `Выпало −${result.pct}% на VIP!` : result.type === "spin" ? "Ещё одна прокрутка!" : "Бесплатный сигнал — забери в личке")),
+            React.createElement("button", { onClick: spin, disabled: spinning || spins <= 0, className: "mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition active:scale-95", style: { background: spins > 0 && !spinning ? BRAND : "rgba(255,255,255,0.06)", color: spins > 0 && !spinning ? "#fff" : MUTE, boxShadow: spins > 0 && !spinning ? `0 6px 18px ${BRAND}55, inset 0 1px 0 rgba(255,255,255,0.35)` : "none" } },
+                React.createElement(Ticket, { size: 16 }),
+                " ",
+                spinning ? "Крутится…" : spins > 0 ? `Крутить (${spins})` : "Прокрутки кончились"),
+            React.createElement("div", { className: "mt-2 text-xs", style: { color: MUTE } }, "\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u043A\u0438 \u0434\u0430\u044E\u0442\u0441\u044F \u0437\u0430 \u0437\u0430\u0434\u0430\u043D\u0438\u044F. \u0428\u0430\u043D\u0441\u044B \u0447\u0435\u0441\u0442\u043D\u044B\u0435.")),
+        React.createElement("div", { className: "text-xs font-medium uppercase tracking-wider", style: { color: MUTE } }, "\u0417\u0430\u0434\u0430\u043D\u0438\u044F"),
+        React.createElement(Card, { style: { padding: 0, overflow: "hidden" } }, QUESTS.map((q) => {
+            const isDone = done[q.id] || (q.id === "daily" && dailyDone);
+            return (React.createElement("div", { key: q.id, className: "flex items-center justify-between px-4 py-3", style: { borderBottom: "1px solid rgba(255,255,255,0.07)" } },
+                React.createElement("div", { className: "flex min-w-0 items-center gap-3" },
+                    React.createElement("div", { className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl", style: { background: q.hot ? VIOLET + "26" : "rgba(255,255,255,0.05)", color: q.hot ? VIOLET : TEXT } },
+                        React.createElement(q.Icon, { size: 15 })),
+                    React.createElement("div", { className: "min-w-0" },
+                        React.createElement("div", { className: "truncate text-sm font-medium", style: { color: TEXT } }, q.label),
+                        React.createElement("div", { className: "text-xs font-semibold", style: { color: VIOLET } },
+                            "+",
+                            q.pts,
+                            " \u0431\u0430\u043B\u043B\u043E\u0432",
+                            q.spin ? " · +прокрутка" : ""))),
+                React.createElement("button", { onClick: () => complete(q), disabled: isDone, className: "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition active:scale-95", style: { background: isDone ? "rgba(255,255,255,0.06)" : (q.hot ? BRAND : "rgba(255,255,255,0.08)"), color: isDone ? MUTE : (q.hot ? "#fff" : TEXT), border: isDone ? "none" : "1px solid rgba(255,255,255,0.12)" } }, isDone ? "Готово" : q.hot ? "Перейти" : "Выполнить")));
+        })),
+        note && React.createElement("div", { className: "rounded-xl px-3 py-2 text-xs", style: { background: VIOLET + "18", color: TEXT, border: `1px solid ${VIOLET}33` } }, note),
+        React.createElement("button", { onClick: openVip, className: "flex w-full items-center justify-between p-4 transition active:scale-95", style: { ...glass, border: `1px solid ${VIOLET}66` } },
+            React.createElement("div", { className: "text-left" },
+                React.createElement("div", { className: "flex items-center gap-1.5 text-sm font-semibold", style: { color: TEXT } },
+                    React.createElement(Crown, { size: 15, style: { color: VIOLET } }),
+                    " \u041E\u0442\u043A\u0440\u044B\u0442\u044C VIP"),
+                React.createElement("div", { className: "text-xs", style: { color: MUTE } }, bestDisc > 0 ? `Твоя скидка −${bestDisc}% · напиши в личку` : "Цена — в личном диалоге")),
+            bestDisc > 0 ? React.createElement("span", { className: "rounded-lg px-2.5 py-1 text-xs font-bold", style: { background: TEAL, color: "#06120E" } },
+                "\u2212",
+                bestDisc,
+                "%") : React.createElement(ChevronRight, { size: 18, style: { color: MUTE } }))));
+}
+const VIP_PERKS = ["Полный Pump/Dump радар в реальном времени", "Полные сигналы", "Закрытый VIP-чат", "Разборы сделок и обучение"];
+function VipModule({ bestDisc }) {
+    return (React.createElement("div", { className: "space-y-4" },
+        React.createElement("div", { className: "text-lg font-semibold", style: { color: TEXT } }, "VIP-\u0434\u043E\u0441\u0442\u0443\u043F"),
+        React.createElement(Card, { className: "p-5", style: { border: `1px solid ${VIOLET}55` } },
+            React.createElement("div", { className: "mb-3 flex items-center gap-2" },
+                React.createElement(Crown, { size: 18, style: { color: VIOLET } }),
+                React.createElement("span", { className: "text-sm font-semibold", style: { color: TEXT } }, "VIP-\u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0430")),
+            React.createElement("div", { className: "mb-4 space-y-2" }, VIP_PERKS.map((p) => (React.createElement("div", { key: p, className: "flex items-center gap-2 text-sm", style: { color: TEXT } },
+                React.createElement(Check, { size: 15, style: { color: TEAL } }),
+                " ",
+                p)))),
+            bestDisc > 0 && React.createElement("div", { className: "mb-3 rounded-xl px-3 py-2 text-sm font-semibold", style: { background: TEAL + "26", color: TEAL } },
+                "\u0422\u0432\u043E\u044F \u0441\u043A\u0438\u0434\u043A\u0430 \u0438\u0437 \u043A\u043E\u043B\u0435\u0441\u0430: \u2212",
+                bestDisc,
+                "%"),
+            React.createElement("button", { onClick: openDM, className: "w-full rounded-xl py-3 text-sm font-semibold transition active:scale-95", style: { background: BRAND, color: "#fff", boxShadow: `0 6px 18px ${BRAND}66, inset 0 1px 0 rgba(255,255,255,0.35)` } }, bestDisc > 0 ? `Написать в личку (−${bestDisc}%)` : "Узнать цену в личке"),
+            React.createElement("div", { className: "mt-2 text-center text-xs", style: { color: MUTE } }, "\u0426\u0435\u043D\u0430 \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u2014 \u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E \u0432 \u0434\u0438\u0430\u043B\u043E\u0433\u0435"))));
+}
+function VipModal({ bestDisc, onClose }) {
+    return (React.createElement("div", { onClick: onClose, style: { position: "fixed", inset: 0, zIndex: 50, display: "flex", alignItems: "flex-end", justifyContent: "center", background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" } },
+        React.createElement("div", { onClick: (e) => e.stopPropagation(), className: "pop", style: { width: "100%", maxWidth: 480, margin: 12, padding: 20, borderRadius: 24, background: "#1B1E26", border: "1px solid rgba(255,255,255,0.16)", boxShadow: "0 -10px 40px rgba(0,0,0,0.6)" } },
+            React.createElement("div", { className: "mb-3 flex items-center justify-between" },
+                React.createElement("span", { className: "flex items-center gap-2 text-base font-semibold", style: { color: TEXT } },
+                    React.createElement(Crown, { size: 18, style: { color: VIOLET } }),
+                    " VIP-\u0434\u043E\u0441\u0442\u0443\u043F"),
+                React.createElement("button", { onClick: onClose, className: "flex h-8 w-8 items-center justify-center rounded-xl transition active:scale-95", style: { background: "rgba(255,255,255,0.06)", color: MUTE } },
+                    React.createElement(X, { size: 16 }))),
+            bestDisc > 0 && React.createElement("div", { className: "mb-3 rounded-xl px-3 py-2 text-center text-sm font-semibold", style: { background: TEAL + "26", color: TEAL } },
+                "\u0422\u0435\u0431\u0435 \u0432\u044B\u043F\u0430\u043B\u0430 \u0441\u043A\u0438\u0434\u043A\u0430 \u2212",
+                bestDisc,
+                "% \u043D\u0430 VIP"),
+            React.createElement("div", { className: "mb-4 space-y-2" }, VIP_PERKS.map((p) => (React.createElement("div", { key: p, className: "flex items-center gap-2 text-sm", style: { color: TEXT } },
+                React.createElement(Check, { size: 15, style: { color: TEAL } }),
+                " ",
+                p)))),
+            React.createElement("button", { onClick: openDM, className: "w-full rounded-xl py-3 text-sm font-semibold transition active:scale-95", style: { background: BRAND, color: "#fff", boxShadow: `0 6px 18px ${BRAND}66, inset 0 1px 0 rgba(255,255,255,0.35)` } }, bestDisc > 0 ? `Написать в личку (−${bestDisc}%)` : "Узнать цену в личке"),
+            React.createElement("div", { className: "mt-2 text-center text-xs", style: { color: MUTE } }, "\u0426\u0435\u043D\u0430 \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u2014 \u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E \u0432 \u0434\u0438\u0430\u043B\u043E\u0433\u0435"))));
+}
+const HOT = [{ s: "WIF", x: 6.2, kind: "Памп", cat: false, c: TEAL }, { s: "ORDI", x: 4.1, kind: "Дамп", cat: true, c: CORAL }];
+function HomeScreen({ go, name, openVip, tickers }) {
+    const sorted = [...tickers].sort((a, b) => b.chg - a.chg);
+    const gainers = sorted.slice(0, 3);
+    const losers = sorted.slice(-3).reverse();
+    const Mover = ({ t }) => { const up = t.chg >= 0; const c = up ? TEAL : CORAL; return (React.createElement("div", { className: "flex items-center justify-between rounded-xl px-3 py-2", style: { background: "rgba(255,255,255,0.04)" } },
+        React.createElement("span", { className: "text-sm font-medium", style: { color: TEXT } }, t.symbol.replace("-USDT", "")),
+        React.createElement("span", { className: "text-xs font-semibold tabular-nums", style: { color: c } },
+            up ? "+" : "",
+            t.chg.toFixed(1),
+            "%"))); };
+    const tools = [{ id: "calc", label: "Калькулятор", Icon: Calculator }, { id: "screener", label: "Скринер", Icon: Filter }, { id: "journal", label: "Дневник", Icon: BookText }, { id: "radar", label: "Радар", Icon: Radar, hot: true }, { id: "earn", label: "Заработай", Icon: Gift, isNew: true }, { id: "vip", label: "VIP", Icon: Crown }];
+    return (React.createElement("div", { className: "space-y-4" },
+        React.createElement("header", { className: "flex items-center justify-between" },
+            React.createElement("div", { className: "flex items-center gap-3" },
+                React.createElement("div", { className: "flex h-11 w-11 items-center justify-center text-lg font-bold", style: { background: BRAND, color: "#fff", borderRadius: 16, boxShadow: `0 6px 18px ${BRAND}55, inset 0 1px 0 rgba(255,255,255,0.4)` } }, (name && name[0]) || "Т"),
+                React.createElement("div", null,
+                    React.createElement("div", { className: "text-base font-semibold", style: { color: TEXT } },
+                        "\u041F\u0440\u0438\u0432\u0435\u0442, ",
+                        name),
+                    React.createElement("div", { className: "text-xs", style: { color: MUTE } }, "[\u0422\u0432\u043E\u0439 \u0431\u0440\u0435\u043D\u0434] \u00B7 \u043A\u0440\u0438\u043F\u0442\u043E-\u0444\u044C\u044E\u0447\u0435\u0440\u0441\u044B"))),
+            React.createElement("button", { className: "relative flex h-9 w-9 items-center justify-center rounded-xl", style: { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.10)", color: TEXT } },
+                React.createElement(Bell, { size: 16 }),
+                React.createElement("span", { style: { position: "absolute", top: 7, right: 8, width: 7, height: 7, borderRadius: 9999, background: CORAL } }))),
+        React.createElement("div", { className: "p-4", style: { ...glass, border: `1px solid ${VIOLET}55` } },
+            React.createElement("button", { onClick: () => go("radar"), className: "mb-3 flex w-full items-center justify-between" },
+                React.createElement("span", { className: "flex items-center gap-1.5 text-sm font-semibold", style: { color: TEXT } },
+                    React.createElement(Radar, { size: 15, style: { color: VIOLET } }),
+                    " \u0420\u0430\u0434\u0430\u0440 \u00B7 \u0441\u0435\u0439\u0447\u0430\u0441 \u0433\u0440\u0435\u0435\u0442\u0441\u044F"),
+                React.createElement("span", { className: "flex items-center gap-1 text-xs font-medium", style: { color: VIOLET } },
+                    "\u041E\u0442\u043A\u0440\u044B\u0442\u044C ",
+                    React.createElement(ChevronRight, { size: 13 }))),
+            React.createElement("div", { className: "space-y-2" }, HOT.map((h) => (React.createElement("div", { key: h.s, className: "flex items-center justify-between rounded-xl px-3 py-2", style: { background: "rgba(255,255,255,0.04)" } },
+                React.createElement("div", { className: "flex items-center gap-2" },
+                    React.createElement(Flame, { size: 14, style: { color: h.c } }),
+                    React.createElement("span", { className: "text-sm font-semibold", style: { color: TEXT } }, h.s),
+                    React.createElement("span", { className: "rounded-md px-1.5 py-0.5 text-[10px] font-semibold", style: { background: h.c + "26", color: h.c } }, h.kind)),
+                React.createElement("div", { className: "flex items-center gap-2" },
+                    React.createElement("span", { className: "rounded-md px-1.5 py-0.5 text-[10px] font-semibold", style: { background: (h.cat ? TEAL : CORAL) + "26", color: h.cat ? TEAL : CORAL } }, h.cat ? "катализатор" : "без новостей"),
+                    React.createElement("span", { className: "text-sm font-semibold tabular-nums", style: { color: h.c } },
+                        "\u00D7",
+                        h.x.toFixed(1)))))))),
+        React.createElement("div", { className: "grid grid-cols-3 gap-3" }, tools.map(({ id, label, Icon, hot, isNew }) => (React.createElement("button", { key: id, onClick: () => id === "vip" ? openVip() : go(id), className: "relative flex flex-col items-center gap-2 p-4 transition active:scale-95", style: { ...glass, border: hot ? `1px solid ${VIOLET}55` : glass.border } },
+            React.createElement(Icon, { size: 22, style: { color: VIOLET } }),
+            React.createElement("span", { className: "text-xs font-medium", style: { color: TEXT } }, label),
+            isNew && React.createElement("span", { style: { position: "absolute", top: 8, right: 8, fontSize: 9, fontWeight: 600, color: TEAL, background: TEAL + "26", borderRadius: 6, padding: "1px 5px" } }, "new"))))),
+        React.createElement("button", { onClick: openVip, className: "flex w-full items-center justify-between p-4 transition active:scale-95", style: { ...glass, border: `1px solid ${VIOLET}55` } },
+            React.createElement("div", { className: "text-left" },
+                React.createElement("div", { className: "flex items-center gap-1.5 text-sm font-semibold", style: { color: TEXT } },
+                    React.createElement(Crown, { size: 15, style: { color: VIOLET } }),
+                    " \u041E\u0442\u043A\u0440\u043E\u0439 VIP"),
+                React.createElement("div", { className: "text-xs", style: { color: MUTE } }, "\u0421\u0438\u0433\u043D\u0430\u043B\u044B, \u0447\u0430\u0442 \u0438 \u0432\u0441\u0435 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B")),
+            React.createElement(ChevronRight, { size: 18, style: { color: MUTE } })),
+        React.createElement(Card, { className: "p-4" },
+            React.createElement("div", { className: "mb-3 text-sm font-semibold", style: { color: TEXT } }, "\u0421\u0440\u0435\u0437 \u0440\u044B\u043D\u043A\u0430 \u00B7 24\u0447"),
+            React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "mb-1.5 text-xs font-medium uppercase tracking-wider", style: { color: TEAL } }, "\u0420\u043E\u0441\u0442"),
+                    React.createElement("div", { className: "space-y-1.5" }, gainers.map((t) => React.createElement(Mover, { key: t.symbol, t: t })))),
+                React.createElement("div", null,
+                    React.createElement("div", { className: "mb-1.5 text-xs font-medium uppercase tracking-wider", style: { color: CORAL } }, "\u041F\u0430\u0434\u0435\u043D\u0438\u0435"),
+                    React.createElement("div", { className: "space-y-1.5" }, losers.map((t) => React.createElement(Mover, { key: t.symbol, t: t })))))),
+        React.createElement(Card, { className: "p-4" },
+            React.createElement("div", { className: "mb-3 flex items-center justify-between" },
+                React.createElement("span", { className: "text-sm font-semibold", style: { color: TEXT } }, "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0435 \u0441\u0438\u0433\u043D\u0430\u043B\u044B"),
+                React.createElement(Sparkles, { size: 15, style: { color: VIOLET } })),
+            React.createElement("div", { className: "space-y-2" }, [{ s: "BTC", d: "Лонг от 62 800, цель 66 000", c: TEAL }, { s: "SOL", d: "Шорт от 162, цель 148", c: CORAL }].map((x) => (React.createElement("div", { key: x.s, className: "flex items-center justify-between rounded-xl px-3 py-2", style: { background: "rgba(255,255,255,0.04)" } },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "text-sm font-medium", style: { color: TEXT } }, x.s),
+                    React.createElement("div", { className: "text-xs", style: { color: MUTE } }, x.d)),
+                React.createElement("span", { className: "rounded-md px-1.5 py-0.5 text-[10px] font-semibold", style: { background: x.c + "26", color: x.c } }, "VIP"))))))));
+}
+const NAV = [{ id: "home", label: "Главная", icon: Home }, { id: "radar", label: "Радар", icon: Radar }, { id: "journal", label: "Дневник", icon: BookText }, { id: "earn", label: "Заработай", icon: Gift }];
+function App() {
+    const [tab, setTab] = useState("home");
+    const [me, setMe] = useState(null);
+    const [vipOpen, setVipOpen] = useState(false);
+    const [bestDisc, setBestDisc] = useState(0);
+    const [symbols, setSymbols] = useState(SYMS);
+    const [tickers, setTickers] = useState(MOCK_TICKERS);
+    const [scStatus, setScStatus] = useState("idle");
+    const role = me && me.user && me.user.isVip ? "vip" : "free";
+    const name = me && me.user && me.user.name ? me.user.name : "трейдер";
+    useEffect(() => { apiMe().then(setMe).catch(() => { }); }, []);
+    useEffect(() => { (async () => { try {
+        const r = await fetch(bingxUrl("/openApi/swap/v2/quote/contracts"));
+        const j = await r.json();
+        const arr = Array.isArray(j === null || j === void 0 ? void 0 : j.data) ? j.data : [];
+        const list = arr.filter((c) => c.status === undefined || c.status === 1).map((c) => c.symbol).filter((x) => typeof x === "string" && x.endsWith("-USDT")).sort();
+        if (list.length)
+            setSymbols(list);
+    }
+    catch (_a) { } })(); }, []);
+    const loadTickers = useCallback(async () => { setScStatus("loading"); try {
+        const r = await fetch(bingxUrl("/openApi/swap/v2/quote/ticker"));
+        const j = await r.json();
+        const arr = Array.isArray(j === null || j === void 0 ? void 0 : j.data) ? j.data : [];
+        const list = arr.filter((d) => typeof d.symbol === "string" && d.symbol.endsWith("-USDT")).map((d) => ({ symbol: d.symbol, price: num(d.lastPrice), chg: num(d.priceChangePercent), vol: num(d.quoteVolume), high: num(d.highPrice), low: num(d.lowPrice) })).filter((d) => d.price > 0);
+        if (list.length) {
+            setTickers(list);
+            setScStatus("live");
+            return;
+        }
+        throw new Error();
+    }
+    catch (_a) {
+        setTickers(MOCK_TICKERS);
+        setScStatus("mock");
+    } }, []);
+    useEffect(() => { loadTickers(); }, [loadTickers]);
+    const idx = NAV.findIndex((n) => n.id === tab);
+    return (React.createElement("div", { className: "app mx-auto flex max-w-md flex-col", style: { position: "relative", overflow: "hidden", background: "linear-gradient(165deg,#21252F 0%,#16181E 58%,#121319 100%)", borderRadius: 28, height: 780 } },
+        React.createElement("style", null, `
+        @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+        .app, .app *{ font-family:'TT Norms Pro','Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif !important; }
+        .ll-field:focus-within{ border-color:rgba(255,255,255,0.34)!important; background:rgba(0,0,0,0.28); }
+        .ll-field input::placeholder{ color:#6f6a87; }
+        .ll-item:hover{ background:rgba(255,255,255,0.10); }
+        .ll-scroll::-webkit-scrollbar{ width:6px; } .ll-scroll::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.16); border-radius:6px; }
+        .wheel{ transition: transform 4.2s cubic-bezier(.17,.67,.18,1); transform-origin:center; }
+        @keyframes popIn{0%{opacity:0;transform:scale(.9);}100%{opacity:1;transform:scale(1);}}
+        .pop{animation:popIn .3s ease both;}
+        @media (prefers-reduced-motion: reduce){ .seg-thumb{transition:none!important;} .wheel{transition:none;} .pop{animation:none;} }
+      `),
+        React.createElement("div", { "aria-hidden": true, style: { position: "absolute", width: 300, height: 300, borderRadius: 9999, background: VIOLET, filter: "blur(85px)", opacity: 0.4, top: -60, left: -50 } }),
+        React.createElement("div", { "aria-hidden": true, style: { position: "absolute", width: 300, height: 300, borderRadius: 9999, background: TEAL, filter: "blur(85px)", opacity: 0.4, top: -40, right: -60 } }),
+        React.createElement("div", { "aria-hidden": true, style: { position: "absolute", width: 300, height: 300, borderRadius: 9999, background: VIOLET, filter: "blur(85px)", opacity: 0.4, bottom: 40, left: -40 } }),
+        React.createElement("div", { className: "ll-scroll relative flex-1 overflow-y-auto p-5", style: { zIndex: 1 } },
+            React.createElement("div", { style: { display: tab === "home" ? "block" : "none" } },
+                React.createElement(HomeScreen, { go: setTab, name: name, openVip: () => setVipOpen(true), tickers: tickers })),
+            React.createElement("div", { style: { display: tab === "calc" ? "block" : "none" } },
+                React.createElement(CalculatorsModule, { symbols: symbols })),
+            React.createElement("div", { style: { display: tab === "screener" ? "block" : "none" } },
+                React.createElement(ScreenerModule, { tickers: tickers, status: scStatus, reload: loadTickers })),
+            React.createElement("div", { style: { display: tab === "journal" ? "block" : "none" } },
+                React.createElement(JournalModule, null)),
+            React.createElement("div", { style: { display: tab === "radar" ? "block" : "none" } }, role === "vip" ? React.createElement(RadarModule, null) : React.createElement(LockedRadar, { bestDisc: bestDisc, openVip: () => setVipOpen(true) })),
+            React.createElement("div", { style: { display: tab === "earn" ? "block" : "none" } },
+                React.createElement(EarnModule, { earn: me && me.user, onBest: (p) => setBestDisc((d) => Math.max(d, p)), openVip: () => setVipOpen(true) }))),
+        React.createElement("div", { className: "relative p-3", style: { zIndex: 2 } },
+            React.createElement("div", { style: { display: "grid", gridTemplateColumns: `repeat(${NAV.length},1fr)`, position: "relative", padding: 4, borderRadius: 20, ...glass } },
+                idx >= 0 && React.createElement("div", { className: "seg-thumb", "aria-hidden": true, style: { position: "absolute", top: 4, bottom: 4, left: 4, width: `calc((100% - 8px)/${NAV.length})`, transform: `translateX(${idx * 100}%)`, background: VIOLET, borderRadius: 16, boxShadow: `0 6px 18px ${VIOLET}66, inset 0 1px 0 rgba(255,255,255,0.35)`, transition: "transform .36s cubic-bezier(.34,1.18,.4,1)" } }),
+                NAV.map((n) => { const active = tab === n.id; const Icon = n.icon; return (React.createElement("button", { key: n.id, onClick: () => setTab(n.id), className: "relative z-10 flex flex-col items-center gap-1 py-2 transition active:scale-95", style: { color: active ? "#fff" : MUTE } },
+                    React.createElement(Icon, { size: 18, style: { color: active ? "#fff" : TEXT } }),
+                    React.createElement("span", { className: "text-[9px] font-semibold" }, n.label))); }))),
+        vipOpen && React.createElement(VipModal, { bestDisc: bestDisc, onClose: () => setVipOpen(false) })));
+}
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(React.createElement(App, null));
+try {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor)
+            tg.setHeaderColor("#16181E");
+        if (tg.setBackgroundColor)
+            tg.setBackgroundColor("#16181E");
+        if (tg.disableVerticalSwipes)
+            tg.disableVerticalSwipes();
+    }
+}
+catch (e) { }
+
+window.__mounted = true;
+}
+</script>
+<script>
+(function(){
+  function showErr(msg){ if(window.__mounted) return; var r=document.getElementById("root"); if(r){ r.innerHTML='<pre class="err">'+msg+'</pre>'; } }
+  window.addEventListener("error", function(e){ showErr("Ошибка: "+((e&&e.message)||e)+"\n"+((e&&e.filename)||"")+":"+((e&&e.lineno)||"")); });
+  function load(urls, done){
+    var i=0;
+    (function go(){
+      if(i>=urls.length){ done(false); return; }
+      var s=document.createElement("script");
+      s.src=urls[i++];
+      s.onload=function(){ done(true); };
+      s.onerror=function(){ go(); };
+      document.head.appendChild(s);
+    })();
+  }
+  var R=[
+    "https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js",
+    "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js",
+    "https://unpkg.com/react@18.3.1/umd/react.production.min.js"
+  ];
+  var RD=[
+    "https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js",
+    "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js",
+    "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"
+  ];
+  load(R, function(ok){
+    if(!ok || !window.React){ showErr("Не удалось загрузить React ни с одного CDN.\nВозможно, сеть блокирует внешние скрипты. Попробуй другой браузер или мобильный интернет."); return; }
+    load(RD, function(ok2){
+      if(!ok2 || !window.ReactDOM){ showErr("React загрузился, а ReactDOM — нет. Попробуй обновить страницу."); return; }
+      try{ __start(); }catch(err){ showErr("Ошибка запуска приложения:\n"+((err&&err.message)||err)); }
+    });
+  });
+  setTimeout(function(){ if(!window.__mounted){ showErr("Слишком долго грузится.\nСкорее всего сеть блокирует внешние скрипты (React).\nПопробуй другой браузер или другую сеть."); } }, 8000);
+})();
+</script>
+</body>
+</html>
